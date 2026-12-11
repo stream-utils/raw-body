@@ -29,20 +29,20 @@ app.use(function (req, res, next) {
 ```js
 import contentType from 'content-type'
 import getRawBody from 'raw-body'
-import koa from 'koa'
+import Koa from 'koa'
 
-const app = koa()
+const app = new Koa()
 
-app.use(function * (next) {
-  this.text = yield getRawBody(this.req, {
-    length: this.req.headers['content-length'],
+app.use(async function (ctx, next) {
+  ctx.state.text = await getRawBody(ctx.req, {
+    length: ctx.req.headers['content-length'],
     limit: '1mb',
-    encoding: contentType.parse(this.req).parameters.charset
+    encoding: contentType.parse(ctx.req).parameters.charset
   })
-  yield next
+  await next()
 })
 
-// now access this.text
+// Subsequent middleware can access ctx.state.text
 ```
 
 ## Simple Hono example
